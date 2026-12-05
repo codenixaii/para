@@ -27,7 +27,25 @@
       <span>Guest access is disabled. Sign in or create an account to unlock 40 messages/day (resets 00:00 Greenwich UTC).</span>
     </div>
 
-    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-950/70 border border-slate-800 mb-6">
+    <!-- OAuth Providers: Google & GitHub -->
+    <div class="grid grid-cols-2 gap-2.5 mb-5">
+      <button id="oauth-google" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950/80 hover:bg-slate-800 text-xs font-semibold text-white transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"/></svg>
+        <span>Google</span>
+      </button>
+      <button id="oauth-github" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950/80 hover:bg-slate-800 text-xs font-semibold text-white transition">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </button>
+    </div>
+
+    <div class="relative flex items-center justify-center mb-5">
+      <div class="border-t border-slate-800 w-full"></div>
+      <span class="bg-slate-900 px-3 text-[11px] text-slate-500 uppercase tracking-wider">or email</span>
+      <div class="border-t border-slate-800 w-full"></div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-950/70 border border-slate-800 mb-5">
       <button id="tab-signin" type="button" class="py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white transition">Sign In</button>
       <button id="tab-signup" type="button" class="py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition">Create Account</button>
     </div>
@@ -90,6 +108,17 @@
       statusBox.textContent = msg;
       statusBox.className = `rounded-xl px-3.5 py-2.5 text-xs ${isError ? 'bg-rose-500/15 border border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-200'}`;
     }
+
+    async function signInOAuth(provider) {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin + '/index.html' }
+      });
+      if (error) showStatus(error.message, true);
+    }
+
+    document.getElementById('oauth-google').addEventListener('click', () => signInOAuth('google'));
+    document.getElementById('oauth-github').addEventListener('click', () => signInOAuth('github'));
 
     (async () => {
       const { data: { session } } = await sb.auth.getSession();

@@ -12,13 +12,15 @@
 <body class="min-h-screen bg-[#07090f] text-slate-100 p-6">
   <div class="max-w-5xl mx-auto space-y-6">
     <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-      <div>
-        <h1 class="text-2xl font-bold text-white">Composio Account Linking</h1>
-        <p class="text-sm text-slate-400">Connect external apps to Para via <code class="text-indigo-300">COMPOSIO_API</code> (stored in <code class="text-emerald-300">para_connections</code>).</p>
+      <div class="flex items-center gap-3">
+        <img src="/logo.png" alt="Para Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-700/70" />
+        <div>
+          <h1 class="text-2xl font-bold text-white">Composio Account Linking</h1>
+          <p class="text-sm text-slate-400">Connect your Para0 toolkits via <code class="text-indigo-300">COMPOSIO_API</code>.</p>
+        </div>
       </div>
       <div class="flex gap-2">
         <a href="/index.html" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">Back to Chat</a>
-        <a href="/para_connections.html" class="px-3.5 py-2 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 text-xs font-medium">View para_connections SQL</a>
       </div>
     </header>
 
@@ -29,12 +31,18 @@
 
   <script>
     const APPS = [
-      { id: 'github', name: 'GitHub', desc: 'Repos, issues, pull requests & code reviews' },
-      { id: 'gmail', name: 'Gmail', desc: 'Read threads, draft replies & triage inbox' },
-      { id: 'slack', name: 'Slack', desc: 'Channels, DMs & automated standup digests' },
-      { id: 'notion', name: 'Notion', desc: 'Databases, docs & knowledge sync' },
-      { id: 'googlecalendar', name: 'Google Calendar', desc: 'Schedule meetings & check availability' },
-      { id: 'linear', name: 'Linear', desc: 'Track sprints, bugs & engineering tasks' }
+      { id: 'facebook', authConfigId: 'ac_05KCx_qSX2kb', name: 'Facebook', desc: 'Pages, posts & social publishing (OAuth2)' },
+      { id: 'figma', authConfigId: 'ac_qIaPwqWysglT', name: 'Figma', desc: 'Design files, frames & components (OAuth2)' },
+      { id: 'gmail', authConfigId: 'ac_EroIQKf0e24Q', name: 'Gmail', desc: 'Read threads, draft & send emails (OAuth2)' },
+      { id: 'googlecalendar', authConfigId: 'ac_zVqpwdZyttu8', name: 'Google Calendar', desc: 'Events, scheduling & availability (OAuth2)' },
+      { id: 'googledrive', authConfigId: 'ac_YVEaEfv0HS7R', name: 'Google Drive', desc: 'Search, read & organize Drive files (OAuth2)' },
+      { id: 'googlemeet', authConfigId: 'ac_9AA2Ie1YHuYY', name: 'Google Meet', desc: 'Meetings, links & transcripts (OAuth2)' },
+      { id: 'googlesheets', authConfigId: 'ac_IK9H4aeqIHXA', name: 'Google Sheets', desc: 'Spreadsheets, rows & formulas (OAuth2)' },
+      { id: 'googletasks', authConfigId: 'ac_aXs-vvLC5i9d', name: 'Google Tasks', desc: 'Task lists & reminders (OAuth2)' },
+      { id: 'netlify_mcp-pt4dno', authConfigId: 'ac_s-t1e1tg0iM8', name: 'Netlify MCP', desc: 'Sites, builds & deploys (DCR OAuth)' },
+      { id: 'notion-7ubyti', authConfigId: 'ac_Q7b27vVrzby7', name: 'Notion', desc: 'Databases, pages & workspaces (OAuth2)' },
+      { id: 'whatsapp', authConfigId: 'ac_A7nIKoVCkey8', name: 'WhatsApp', desc: 'Messages & notifications (OAuth2)' },
+      { id: 'youtube', authConfigId: 'ac_df1qzOUnk8H3', name: 'YouTube', desc: 'Videos, channels & playlists (OAuth2)' }
     ];
 
     let session = null;
@@ -46,8 +54,12 @@
     }
 
     async function renderApps() {
-      const { data: rows } = await window.paraSupabase.from('para_connections').select('*');
-      const byApp = new Map((rows || []).map((r) => [r.app_name, r]));
+      let rows = [];
+      try {
+        const { data } = await window.paraSupabase.from('para_connections').select('*');
+        rows = data || [];
+      } catch (_) {}
+      const byApp = new Map(rows.map((r) => [r.app_name, r]));
 
       const grid = document.getElementById('apps-grid');
       grid.innerHTML = '';
@@ -60,11 +72,12 @@
         card.className = 'rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4';
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-1.5">
               <h3 class="font-semibold text-white">${app.name}</h3>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${conn ? conn.status : 'NOT LINKED'}</span>
             </div>
-            <p class="text-xs text-slate-400">${app.desc}</p>
+            <p class="text-xs text-slate-400 mb-2">${app.desc}</p>
+            <div class="text-[10px] font-mono text-slate-500">${app.authConfigId}</div>
           </div>
           <button class="connect-btn w-full py-2 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
             ${isActive ? 'Disconnect' : 'Link Account via Composio'}
@@ -78,22 +91,30 @@
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
               body: JSON.stringify({ action: 'disconnect', connectionId: conn.composio_connection_id })
             });
-            await window.paraSupabase.from('para_connections').update({ status: 'DISCONNECTED' }).eq('id', conn.id);
+            try {
+              await window.paraSupabase.from('para_connections').update({ status: 'DISCONNECTED' }).eq('id', conn.id);
+            } catch (_) {}
             showBanner(`${app.name} disconnected.`, false);
             renderApps();
           } else {
             const res = await fetch('/api/composio', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-              body: JSON.stringify({ action: 'connect', appName: app.id, redirectUrl: window.location.href })
+              body: JSON.stringify({
+                action: 'connect',
+                appName: app.id,
+                authConfigId: app.authConfigId,
+                redirectUrl: window.location.href
+              })
             });
             const data = await res.json();
             if (!res.ok) {
               showBanner(data.error || 'Composio connection failed.', true);
               return;
             }
-            if (data.redirectUrl) {
-              window.location.href = data.redirectUrl;
+            const redirect = data.redirect_url || data.redirectUrl;
+            if (redirect) {
+              window.location.href = redirect;
             } else {
               showBanner(`${app.name} connection initiated.`, false);
               renderApps();

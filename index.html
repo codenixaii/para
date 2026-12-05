@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
   <script src="/shared/supabase-client.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -24,7 +25,7 @@
           <img src="/logo.png" alt="Para Logo" class="w-8 h-8 rounded-lg object-cover border border-slate-700/70" />
           <div>
             <div class="font-bold text-sm text-white">Para AI</div>
-            <div class="text-[11px] text-slate-400">Nemotron Ultra 3</div>
+            <div class="text-[11px] text-slate-400">Nemotron Ultra 3 + Puter</div>
           </div>
         </div>
         <button id="new-chat-btn" class="p-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 transition" title="New Hard Task">
@@ -44,19 +45,6 @@
           <i data-lucide="plug" class="w-4 h-4 text-violet-400"></i> Composio Accounts
         </a>
       </nav>
-
-      <!-- SQL Table Single Pages -->
-      <div>
-        <div class="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">SQL Tables (para_*)</div>
-        <div class="grid grid-cols-1 gap-0.5 text-xs">
-          <a href="/para_profiles.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_profiles</a>
-          <a href="/para_conversations.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_conversations</a>
-          <a href="/para_messages.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_messages</a>
-          <a href="/para_artifacts.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_artifacts</a>
-          <a href="/para_connections.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_connections</a>
-          <a href="/para_usage_logs.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_usage_logs</a>
-        </div>
-      </div>
 
       <!-- Recent Conversations -->
       <div>
@@ -102,7 +90,7 @@
       </div>
       <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>nvidia/llama-3.1-nemotron-ultra-253b-v1</span>
+        <span>nvidia/nemotron-3-ultra-550b-a55b · Puter.js</span>
       </div>
     </header>
 
@@ -111,7 +99,7 @@
       <div id="empty-state" class="max-w-2xl mx-auto mt-10 text-center space-y-5">
         <img src="/logo.png" alt="Para Logo" class="w-14 h-14 mx-auto rounded-2xl object-cover shadow-xl border border-slate-700/70" />
         <h2 class="text-2xl font-bold text-white">Para — Built for Hard Tasks</h2>
-        <p class="text-sm text-slate-400">Powered by NVIDIA Nemotron Ultra 3, HTML/CSS/SVG Image Design, Looping HTML/CSS/JS Video synthesis, and Composio account automation.</p>
+        <p class="text-sm text-slate-400">Powered by NVIDIA Nemotron Ultra 3 (with Puter.js fallback), HTML/CSS/SVG Image Design, Looping HTML/CSS/JS Video synthesis, and Composio account automation.</p>
         <div class="grid sm:grid-cols-3 gap-3 text-left">
           <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-indigo-500/60 transition" data-mode="hard_task" data-prompt="Design a fault-tolerant distributed rate limiter using Redis Lua scripts and token buckets, with edge-case analysis.">
             <div class="text-xs font-semibold text-indigo-300 mb-1">Hard Architecture</div>
@@ -132,7 +120,7 @@
     <!-- Input Composer -->
     <div class="border-t border-slate-800/80 p-4 bg-slate-950/80">
       <form id="chat-form" class="max-w-4xl mx-auto flex gap-3 items-end">
-        <textarea id="prompt-input" rows="2" placeholder="Give Para a hard task, HTML image design, or looping video prompt..." class="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+        <textarea id="prompt-input" rows="2" placeholder="Give Para a hard task, HTML image design, or looping video prompt... (Enter to send, Shift+Enter for new line)" class="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
         <button id="send-btn" type="submit" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition flex items-center gap-2">
           <span>Send</span>
           <i data-lucide="send" class="w-4 h-4"></i>
@@ -146,6 +134,7 @@
     let activeMode = 'hard_task';
     let currentConvId = null;
     let messageHistory = [];
+    let localUsedCount = 0;
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,8 +150,9 @@
 
     function updateQuotaUI(profile) {
       const q = window.getGreenwichQuotaInfo(profile);
-      document.getElementById('quota-text').textContent = `${q.used} / ${q.limit}`;
-      document.getElementById('quota-bar').style.width = `${Math.min(100, (q.used / q.limit) * 100)}%`;
+      const used = Math.max(q.used, localUsedCount);
+      document.getElementById('quota-text').textContent = `${used} / ${q.limit}`;
+      document.getElementById('quota-bar').style.width = `${Math.min(100, (used / q.limit) * 100)}%`;
       document.getElementById('reset-text').textContent = `Resets 00:00 Greenwich (${q.resetCountdown})`;
       return q;
     }
@@ -178,7 +168,7 @@
     }
 
     function appendMessage(role, content, artifact) {
-      const empty = document.getElementById('empty-state');
+      const empty = document.getElementById('chat-empty');
       if (empty) empty.remove();
 
       const feed = document.getElementById('chat-feed');
@@ -199,22 +189,6 @@
         bar.className = 'flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs';
         bar.innerHTML = `<span class="font-medium text-emerald-300">${artifact.type === 'loop_video' ? 'Looping HTML/CSS/JS Video' : 'HTML Image Design'}</span>`;
 
-        const saveBtn = document.createElement('button');
-        saveBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-medium';
-        saveBtn.textContent = 'Save to para_artifacts';
-        saveBtn.onclick = async () => {
-          await window.paraSupabase.from('para_artifacts').insert({
-            user_id: session.user.id,
-            conversation_id: currentConvId,
-            title: `${artifact.type} (${new Date().toLocaleTimeString()})`,
-            kind: artifact.type,
-            html_code: artifact.code
-          });
-          saveBtn.textContent = 'Saved!';
-          saveBtn.disabled = true;
-        };
-        bar.appendChild(saveBtn);
-
         const iframe = document.createElement('iframe');
         iframe.className = 'w-full h-80 bg-white';
         iframe.sandbox = 'allow-scripts';
@@ -231,116 +205,157 @@
     }
 
     async function loadConversations() {
-      const { data } = await window.paraSupabase
-        .from('para_conversations')
-        .select('*')
-        .order('updated_at', { ascending: false })
-        .limit(15);
-
-      const list = document.getElementById('conv-list');
-      list.innerHTML = '';
-      (data || []).forEach((c) => {
-        const btn = document.createElement('button');
-        btn.className = `w-full text-left px-2.5 py-1.5 rounded-lg truncate transition ${c.id === currentConvId ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`;
-        btn.textContent = c.title;
-        btn.onclick = () => selectConversation(c.id);
-        list.appendChild(btn);
-      });
+      try {
+        const { data, error } = await window.paraSupabase
+          .from('para_conversations')
+          .select('*')
+          .order('updated_at', { ascending: false })
+          .limit(15);
+        if (error) return;
+        const list = document.getElementById('conv-list');
+        list.innerHTML = '';
+        (data || []).forEach((c) => {
+          const btn = document.createElement('button');
+          btn.className = `w-full text-left px-2.5 py-1.5 rounded-lg truncate transition ${c.id === currentConvId ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`;
+          btn.textContent = c.title;
+          btn.onclick = () => selectConversation(c.id);
+          list.appendChild(btn);
+        });
+      } catch (_) {}
     }
 
     async function selectConversation(convId) {
       currentConvId = convId;
-      const { data } = await window.paraSupabase
-        .from('para_messages')
-        .select('*')
-        .eq('conversation_id', convId)
-        .order('created_at', { ascending: true });
+      try {
+        const { data } = await window.paraSupabase
+          .from('para_messages')
+          .select('*')
+          .eq('conversation_id', convId)
+          .order('created_at', { ascending: true });
 
-      const feed = document.getElementById('chat-feed');
-      feed.innerHTML = '';
-      messageHistory = [];
-      (data || []).forEach((m) => {
-        messageHistory.push({ role: m.role, content: m.content });
-        appendMessage(m.role, m.content, m.artifact_code ? { type: m.artifact_type, code: m.artifact_code } : null);
-      });
-      loadConversations();
+        const feed = document.getElementById('chat-feed');
+        feed.innerHTML = '';
+        messageHistory = [];
+        (data || []).forEach((m) => {
+          messageHistory.push({ role: m.role, content: m.content });
+          appendMessage(m.role, m.content, m.artifact_code ? { type: m.artifact_type, code: m.artifact_code } : null);
+        });
+        loadConversations();
+      } catch (_) {}
+    }
+
+    async function callPuterFallback(promptText) {
+      if (!window.puter || !window.puter.ai || !window.puter.ai.chat) {
+        throw new Error('Puter.js AI SDK unavailable.');
+      }
+      const modeHint = activeMode === 'html_image'
+        ? 'Return a complete self-contained HTML+CSS+SVG document inside a ```html-image fenced block.'
+        : activeMode === 'loop_video'
+        ? 'Return a seamless endlessly looping HTML+CSS+JS canvas animation inside a ```html-video fenced block.'
+        : 'Solve this hard task with deep technical rigor.';
+      const resp = await window.puter.ai.chat(`${modeHint}\n\nUser request: ${promptText}`);
+      if (typeof resp === 'string') return resp;
+      return resp?.message?.content || resp?.toString() || 'No response from Puter.js fallback.';
     }
 
     async function sendPrompt(text) {
       if (!text.trim()) return;
+      if (localUsedCount >= 40) {
+        appendMessage('assistant', 'Daily limit of 40 messages reached. Resets at 00:00 Greenwich (UTC).', null);
+        return;
+      }
       const sendBtn = document.getElementById('send-btn');
       sendBtn.disabled = true;
 
       try {
-        if (!currentConvId) {
-          const { data: conv } = await window.paraSupabase
-            .from('para_conversations')
-            .insert({ user_id: session.user.id, title: text.slice(0, 48), mode: activeMode })
-            .select()
-            .single();
-          if (conv) currentConvId = conv.id;
-        }
+        try {
+          if (!currentConvId) {
+            const { data: conv } = await window.paraSupabase
+              .from('para_conversations')
+              .insert({ user_id: session.user.id, title: text.slice(0, 48), mode: activeMode })
+              .select()
+              .single();
+            if (conv) currentConvId = conv.id;
+          }
+          if (currentConvId) {
+            await window.paraSupabase.from('para_messages').insert({
+              conversation_id: currentConvId,
+              user_id: session.user.id,
+              role: 'user',
+              content: text,
+              artifact_type: 'none'
+            });
+          }
+        } catch (_) {}
 
         appendMessage('user', text, null);
         messageHistory.push({ role: 'user', content: text });
 
-        if (currentConvId) {
-          await window.paraSupabase.from('para_messages').insert({
-            conversation_id: currentConvId,
-            user_id: session.user.id,
-            role: 'user',
-            content: text,
-            artifact_type: 'none'
+        let connectedApps = [];
+        try {
+          const { data: conns } = await window.paraSupabase
+            .from('para_connections')
+            .select('app_name')
+            .eq('status', 'ACTIVE');
+          connectedApps = (conns || []).map((c) => c.app_name);
+        } catch (_) {}
+
+        let replyText = '';
+        let quotaPayload = null;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${session.access_token}`
+            },
+            body: JSON.stringify({
+              messages: messageHistory,
+              mode: activeMode,
+              connectedApps
+            })
           });
+          if (res.ok) {
+            const data = await res.json();
+            replyText = data.reply;
+            quotaPayload = data.quota;
+          } else {
+            replyText = await callPuterFallback(text);
+          }
+        } catch (_) {
+          replyText = await callPuterFallback(text);
         }
 
-        const { data: conns } = await window.paraSupabase
-          .from('para_connections')
-          .select('app_name')
-          .eq('status', 'ACTIVE');
-        const connectedApps = (conns || []).map((c) => c.app_name);
+        localUsedCount += 1;
+        const artifact = extractArtifact(replyText);
+        appendMessage('assistant', replyText, artifact);
+        messageHistory.push({ role: 'assistant', content: replyText });
 
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`
-          },
-          body: JSON.stringify({
-            messages: messageHistory,
-            mode: activeMode,
-            connectedApps
-          })
-        });
+        try {
+          if (currentConvId) {
+            await window.paraSupabase.from('para_messages').insert({
+              conversation_id: currentConvId,
+              user_id: session.user.id,
+              role: 'assistant',
+              content: replyText,
+              artifact_type: artifact ? artifact.type : 'none',
+              artifact_code: artifact ? artifact.code : null
+            });
+          }
+        } catch (_) {}
 
-        const data = await res.json();
-        if (!res.ok) {
-          appendMessage('assistant', `Error: ${data.error || 'Request failed'}`, null);
-          return;
-        }
-
-        const artifact = extractArtifact(data.reply);
-        appendMessage('assistant', data.reply, artifact);
-        messageHistory.push({ role: 'assistant', content: data.reply });
-
-        if (currentConvId) {
-          await window.paraSupabase.from('para_messages').insert({
-            conversation_id: currentConvId,
-            user_id: session.user.id,
-            role: 'assistant',
-            content: data.reply,
-            artifact_type: artifact ? artifact.type : 'none',
-            artifact_code: artifact ? artifact.code : null
-          });
-        }
-
-        if (data.quota) {
+        if (quotaPayload) {
           updateQuotaUI({
-            daily_message_count: data.quota.used,
-            last_reset_utc_date: data.quota.utc_date
+            daily_message_count: quotaPayload.used,
+            last_reset_utc_date: quotaPayload.utc_date
           });
+        } else {
+          updateQuotaUI(null);
         }
         loadConversations();
+      } catch (err) {
+        appendMessage('assistant', `Error: ${err.message || 'Request failed'}`, null);
       } finally {
         sendBtn.disabled = false;
       }
@@ -362,11 +377,18 @@
 
     document.getElementById('signout-btn').addEventListener('click', window.paraSignOut);
 
+    const promptInput = document.getElementById('prompt-input');
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chat-form').requestSubmit();
+      }
+    });
+
     document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = document.getElementById('prompt-input');
-      const val = input.value;
-      input.value = '';
+      const val = promptInput.value;
+      promptInput.value = '';
       sendPrompt(val);
     });
 
@@ -374,8 +396,11 @@
       session = await window.requireParaAuth();
       if (!session) return;
       document.getElementById('user-email').textContent = session.user.email || '';
-      const profile = await window.fetchParaProfile(session.user.id);
-      document.getElementById('user-name').textContent = profile?.display_name || session.user.email?.split('@')[0] || 'Member';
+      let profile = null;
+      try {
+        profile = await window.fetchParaProfile(session.user.id);
+      } catch (_) {}
+      document.getElementById('user-name').textContent = profile?.display_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Member';
       updateQuotaUI(profile);
       loadConversations();
       if (window.lucide) window.lucide.createIcons();
