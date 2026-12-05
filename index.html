@@ -1,3 +1,385 @@
-Para Agent coming soon
-<br>
-Stay Tuned
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para AI — Hard-Task Agent</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="/shared/supabase-client.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #07090f; color: #f1f5f9; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex bg-[#07090f] text-slate-100">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="w-72 shrink-0 border-r border-slate-800/80 bg-slate-950/80 flex flex-col justify-between hidden md:flex">
+    <div class="p-4 space-y-4 overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="/logo.png" alt="Para Logo" class="w-8 h-8 rounded-lg object-cover border border-slate-700/70" />
+          <div>
+            <div class="font-bold text-sm text-white">Para AI</div>
+            <div class="text-[11px] text-slate-400">Nemotron Ultra 3</div>
+          </div>
+        </div>
+        <button id="new-chat-btn" class="p-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 transition" title="New Hard Task">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="space-y-1 text-xs">
+        <a href="/index.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-indigo-600/20 text-indigo-200 font-medium">
+          <i data-lucide="message-square" class="w-4 h-4"></i> Chat Workspace
+        </a>
+        <a href="/studio.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/60 transition">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> HTML Image & Video Studio
+        </a>
+        <a href="/connections.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/60 transition">
+          <i data-lucide="plug" class="w-4 h-4 text-violet-400"></i> Composio Accounts
+        </a>
+      </nav>
+
+      <!-- SQL Table Single Pages -->
+      <div>
+        <div class="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">SQL Tables (para_*)</div>
+        <div class="grid grid-cols-1 gap-0.5 text-xs">
+          <a href="/para_profiles.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_profiles</a>
+          <a href="/para_conversations.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_conversations</a>
+          <a href="/para_messages.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_messages</a>
+          <a href="/para_artifacts.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_artifacts</a>
+          <a href="/para_connections.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_connections</a>
+          <a href="/para_usage_logs.html" class="px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 truncate">para_usage_logs</a>
+        </div>
+      </div>
+
+      <!-- Recent Conversations -->
+      <div>
+        <div class="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Recent Tasks</div>
+        <div id="conv-list" class="space-y-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Quota + User Footer -->
+    <div class="p-4 border-t border-slate-800/80 space-y-3 bg-slate-950/90">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-300 font-medium">Daily Limit</span>
+          <span id="quota-text" class="font-semibold text-indigo-300">0 / 40</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="quota-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all" style="width: 0%"></div>
+        </div>
+        <div id="reset-text" class="text-[10px] text-slate-400">Resets 00:00 Greenwich (UTC)</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="user-name" class="text-xs font-medium text-white truncate">Loading...</div>
+          <div id="user-email" class="text-[10px] text-slate-400 truncate"></div>
+        </div>
+        <button id="signout-btn" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/70 transition" title="Sign Out">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="h-14 border-b border-slate-800/80 px-4 flex items-center justify-between bg-slate-950/60 backdrop-blur">
+      <div class="flex items-center gap-2 overflow-x-auto">
+        <button data-mode="hard_task" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white whitespace-nowrap">Hard Task</button>
+        <button data-mode="html_image" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">HTML Image Design</button>
+        <button data-mode="loop_video" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">Looping Video (HTML/CSS/JS)</button>
+        <button data-mode="composio_agent" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">Composio Agent</button>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>nvidia/llama-3.1-nemotron-ultra-253b-v1</span>
+      </div>
+    </header>
+
+    <!-- Messages Feed -->
+    <div id="chat-feed" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+      <div id="empty-state" class="max-w-2xl mx-auto mt-10 text-center space-y-5">
+        <img src="/logo.png" alt="Para Logo" class="w-14 h-14 mx-auto rounded-2xl object-cover shadow-xl border border-slate-700/70" />
+        <h2 class="text-2xl font-bold text-white">Para — Built for Hard Tasks</h2>
+        <p class="text-sm text-slate-400">Powered by NVIDIA Nemotron Ultra 3, HTML/CSS/SVG Image Design, Looping HTML/CSS/JS Video synthesis, and Composio account automation.</p>
+        <div class="grid sm:grid-cols-3 gap-3 text-left">
+          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-indigo-500/60 transition" data-mode="hard_task" data-prompt="Design a fault-tolerant distributed rate limiter using Redis Lua scripts and token buckets, with edge-case analysis.">
+            <div class="text-xs font-semibold text-indigo-300 mb-1">Hard Architecture</div>
+            <div class="text-xs text-slate-400">Distributed rate limiter with Lua scripts & failure modes</div>
+          </button>
+          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 transition" data-mode="html_image" data-prompt="Design a futuristic cyberpunk neural-core poster in HTML/CSS/SVG with glowing telemetry rings.">
+            <div class="text-xs font-semibold text-emerald-300 mb-1">HTML Image Design</div>
+            <div class="text-xs text-slate-400">Render a live cyberpunk neural-core SVG/CSS poster</div>
+          </button>
+          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-violet-500/60 transition" data-mode="loop_video" data-prompt="Create a seamless 4-second looping HTML/CSS/JS canvas video of orbital neon particles forming a torus.">
+            <div class="text-xs font-semibold text-violet-300 mb-1">Looping HTML Video</div>
+            <div class="text-xs text-slate-400">Seamless repeating Canvas/JS orbital particle loop</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Composer -->
+    <div class="border-t border-slate-800/80 p-4 bg-slate-950/80">
+      <form id="chat-form" class="max-w-4xl mx-auto flex gap-3 items-end">
+        <textarea id="prompt-input" rows="2" placeholder="Give Para a hard task, HTML image design, or looping video prompt..." class="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+        <button id="send-btn" type="submit" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition flex items-center gap-2">
+          <span>Send</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    let session = null;
+    let activeMode = 'hard_task';
+    let currentConvId = null;
+    let messageHistory = [];
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function extractArtifact(text) {
+      const imgMatch = text.match(/```html-image\s*([\s\S]*?)```/i);
+      if (imgMatch) return { type: 'html_image', code: imgMatch[1].trim() };
+      const vidMatch = text.match(/```html-video\s*([\s\S]*?)```/i);
+      if (vidMatch) return { type: 'loop_video', code: vidMatch[1].trim() };
+      return null;
+    }
+
+    function updateQuotaUI(profile) {
+      const q = window.getGreenwichQuotaInfo(profile);
+      document.getElementById('quota-text').textContent = `${q.used} / ${q.limit}`;
+      document.getElementById('quota-bar').style.width = `${Math.min(100, (q.used / q.limit) * 100)}%`;
+      document.getElementById('reset-text').textContent = `Resets 00:00 Greenwich (${q.resetCountdown})`;
+      return q;
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const isSel = btn.dataset.mode === mode;
+        btn.className = isSel
+          ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white whitespace-nowrap'
+          : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap';
+      });
+    }
+
+    function appendMessage(role, content, artifact) {
+      const empty = document.getElementById('empty-state');
+      if (empty) empty.remove();
+
+      const feed = document.getElementById('chat-feed');
+      const wrap = document.createElement('div');
+      wrap.className = `max-w-4xl mx-auto flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[80%] rounded-2xl bg-indigo-600/25 border border-indigo-500/40 px-4 py-3 text-sm text-slate-100 whitespace-pre-wrap'
+        : 'w-full rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4 text-sm text-slate-200 space-y-3';
+
+      bubble.innerHTML = `<div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(content)}</div>`;
+
+      if (artifact && artifact.code) {
+        const frameWrap = document.createElement('div');
+        frameWrap.className = 'rounded-xl overflow-hidden border border-slate-700 bg-black mt-3';
+        const bar = document.createElement('div');
+        bar.className = 'flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs';
+        bar.innerHTML = `<span class="font-medium text-emerald-300">${artifact.type === 'loop_video' ? 'Looping HTML/CSS/JS Video' : 'HTML Image Design'}</span>`;
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-medium';
+        saveBtn.textContent = 'Save to para_artifacts';
+        saveBtn.onclick = async () => {
+          await window.paraSupabase.from('para_artifacts').insert({
+            user_id: session.user.id,
+            conversation_id: currentConvId,
+            title: `${artifact.type} (${new Date().toLocaleTimeString()})`,
+            kind: artifact.type,
+            html_code: artifact.code
+          });
+          saveBtn.textContent = 'Saved!';
+          saveBtn.disabled = true;
+        };
+        bar.appendChild(saveBtn);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'w-full h-80 bg-white';
+        iframe.sandbox = 'allow-scripts';
+        iframe.srcdoc = artifact.code;
+
+        frameWrap.appendChild(bar);
+        frameWrap.appendChild(iframe);
+        bubble.appendChild(frameWrap);
+      }
+
+      wrap.appendChild(bubble);
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function loadConversations() {
+      const { data } = await window.paraSupabase
+        .from('para_conversations')
+        .select('*')
+        .order('updated_at', { ascending: false })
+        .limit(15);
+
+      const list = document.getElementById('conv-list');
+      list.innerHTML = '';
+      (data || []).forEach((c) => {
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-2.5 py-1.5 rounded-lg truncate transition ${c.id === currentConvId ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`;
+        btn.textContent = c.title;
+        btn.onclick = () => selectConversation(c.id);
+        list.appendChild(btn);
+      });
+    }
+
+    async function selectConversation(convId) {
+      currentConvId = convId;
+      const { data } = await window.paraSupabase
+        .from('para_messages')
+        .select('*')
+        .eq('conversation_id', convId)
+        .order('created_at', { ascending: true });
+
+      const feed = document.getElementById('chat-feed');
+      feed.innerHTML = '';
+      messageHistory = [];
+      (data || []).forEach((m) => {
+        messageHistory.push({ role: m.role, content: m.content });
+        appendMessage(m.role, m.content, m.artifact_code ? { type: m.artifact_type, code: m.artifact_code } : null);
+      });
+      loadConversations();
+    }
+
+    async function sendPrompt(text) {
+      if (!text.trim()) return;
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = true;
+
+      try {
+        if (!currentConvId) {
+          const { data: conv } = await window.paraSupabase
+            .from('para_conversations')
+            .insert({ user_id: session.user.id, title: text.slice(0, 48), mode: activeMode })
+            .select()
+            .single();
+          if (conv) currentConvId = conv.id;
+        }
+
+        appendMessage('user', text, null);
+        messageHistory.push({ role: 'user', content: text });
+
+        if (currentConvId) {
+          await window.paraSupabase.from('para_messages').insert({
+            conversation_id: currentConvId,
+            user_id: session.user.id,
+            role: 'user',
+            content: text,
+            artifact_type: 'none'
+          });
+        }
+
+        const { data: conns } = await window.paraSupabase
+          .from('para_connections')
+          .select('app_name')
+          .eq('status', 'ACTIVE');
+        const connectedApps = (conns || []).map((c) => c.app_name);
+
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({
+            messages: messageHistory,
+            mode: activeMode,
+            connectedApps
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          appendMessage('assistant', `Error: ${data.error || 'Request failed'}`, null);
+          return;
+        }
+
+        const artifact = extractArtifact(data.reply);
+        appendMessage('assistant', data.reply, artifact);
+        messageHistory.push({ role: 'assistant', content: data.reply });
+
+        if (currentConvId) {
+          await window.paraSupabase.from('para_messages').insert({
+            conversation_id: currentConvId,
+            user_id: session.user.id,
+            role: 'assistant',
+            content: data.reply,
+            artifact_type: artifact ? artifact.type : 'none',
+            artifact_code: artifact ? artifact.code : null
+          });
+        }
+
+        if (data.quota) {
+          updateQuotaUI({
+            daily_message_count: data.quota.used,
+            last_reset_utc_date: data.quota.utc_date
+          });
+        }
+        loadConversations();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.querySelectorAll('.preset-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        setMode(b.dataset.mode);
+        document.getElementById('prompt-input').value = b.dataset.prompt;
+      });
+    });
+
+    document.getElementById('new-chat-btn').addEventListener('click', () => {
+      currentConvId = null;
+      messageHistory = [];
+      window.location.reload();
+    });
+
+    document.getElementById('signout-btn').addEventListener('click', window.paraSignOut);
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('prompt-input');
+      const val = input.value;
+      input.value = '';
+      sendPrompt(val);
+    });
+
+    (async () => {
+      session = await window.requireParaAuth();
+      if (!session) return;
+      document.getElementById('user-email').textContent = session.user.email || '';
+      const profile = await window.fetchParaProfile(session.user.id);
+      document.getElementById('user-name').textContent = profile?.display_name || session.user.email?.split('@')[0] || 'Member';
+      updateQuotaUI(profile);
+      loadConversations();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

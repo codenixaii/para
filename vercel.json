@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/auth", "destination": "/auth.html" },
+    { "source": "/connections", "destination": "/connections.html" },
+    { "source": "/studio", "destination": "/studio.html" },
+    { "source": "/para_profiles", "destination": "/para_profiles.html" },
+    { "source": "/para_conversations", "destination": "/para_conversations.html" },
+    { "source": "/para_messages", "destination": "/para_messages.html" },
+    { "source": "/para_artifacts", "destination": "/para_artifacts.html" },
+    { "source": "/para_connections", "destination": "/para_connections.html" },
+    { "source": "/para_usage_logs", "destination": "/para_usage_logs.html" }
+  ]
+}

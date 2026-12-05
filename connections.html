@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para AI — Composio Account Linking</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="/shared/supabase-client.js"></script>
+</head>
+<body class="min-h-screen bg-[#07090f] text-slate-100 p-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Composio Account Linking</h1>
+        <p class="text-sm text-slate-400">Connect external apps to Para via <code class="text-indigo-300">COMPOSIO_API</code> (stored in <code class="text-emerald-300">para_connections</code>).</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="/index.html" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">Back to Chat</a>
+        <a href="/para_connections.html" class="px-3.5 py-2 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 text-xs font-medium">View para_connections SQL</a>
+      </div>
+    </header>
+
+    <div id="status-banner" class="hidden rounded-xl p-3 text-xs"></div>
+
+    <div id="apps-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <script>
+    const APPS = [
+      { id: 'github', name: 'GitHub', desc: 'Repos, issues, pull requests & code reviews' },
+      { id: 'gmail', name: 'Gmail', desc: 'Read threads, draft replies & triage inbox' },
+      { id: 'slack', name: 'Slack', desc: 'Channels, DMs & automated standup digests' },
+      { id: 'notion', name: 'Notion', desc: 'Databases, docs & knowledge sync' },
+      { id: 'googlecalendar', name: 'Google Calendar', desc: 'Schedule meetings & check availability' },
+      { id: 'linear', name: 'Linear', desc: 'Track sprints, bugs & engineering tasks' }
+    ];
+
+    let session = null;
+
+    function showBanner(msg, isErr) {
+      const el = document.getElementById('status-banner');
+      el.textContent = msg;
+      el.className = `rounded-xl p-3 text-xs ${isErr ? 'bg-rose-500/15 border border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-200'}`;
+    }
+
+    async function renderApps() {
+      const { data: rows } = await window.paraSupabase.from('para_connections').select('*');
+      const byApp = new Map((rows || []).map((r) => [r.app_name, r]));
+
+      const grid = document.getElementById('apps-grid');
+      grid.innerHTML = '';
+
+      APPS.forEach((app) => {
+        const conn = byApp.get(app.id);
+        const isActive = conn && conn.status === 'ACTIVE';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-white">${app.name}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${conn ? conn.status : 'NOT LINKED'}</span>
+            </div>
+            <p class="text-xs text-slate-400">${app.desc}</p>
+          </div>
+          <button class="connect-btn w-full py-2 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+            ${isActive ? 'Disconnect' : 'Link Account via Composio'}
+          </button>
+        `;
+
+        card.querySelector('.connect-btn').onclick = async () => {
+          if (isActive) {
+            await fetch('/api/composio', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+              body: JSON.stringify({ action: 'disconnect', connectionId: conn.composio_connection_id })
+            });
+            await window.paraSupabase.from('para_connections').update({ status: 'DISCONNECTED' }).eq('id', conn.id);
+            showBanner(`${app.name} disconnected.`, false);
+            renderApps();
+          } else {
+            const res = await fetch('/api/composio', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+              body: JSON.stringify({ action: 'connect', appName: app.id, redirectUrl: window.location.href })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showBanner(data.error || 'Composio connection failed.', true);
+              return;
+            }
+            if (data.redirectUrl) {
+              window.location.href = data.redirectUrl;
+            } else {
+              showBanner(`${app.name} connection initiated.`, false);
+              renderApps();
+            }
+          }
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    (async () => {
+      session = await window.requireParaAuth();
+      if (!session) return;
+      renderApps();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
