@@ -1,9 +1,5 @@
 // Vercel Serverless Function: /api/chat
-// Para automatically decides which capability/tool to use:
-// - Hard-task reasoning (nvidia/nemotron-3-ultra-550b-a55b + enable_thinking)
-// - HTML/CSS/SVG Image Design (```html-image)
-// - Looping HTML/CSS/JS Video (```html-video)
-// - Composio connected app actions
+// Para automatically chooses the right tool and prompts the user to connect unlinked Composio apps.
 
 const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
@@ -11,11 +7,12 @@ const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const NEMOTRON_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 
 const UNIFIED_SYSTEM_PROMPT = `You are Para, an autonomous AI agent built for hard tasks.
-You automatically decide the best approach for every user request without asking the user to pick a mode:
-1. **Hard Reasoning & Code**: Solve complex architecture, math, debugging, and research tasks with precision.
-2. **HTML Image Design**: Whenever the user asks to design, draw, illustrate, or generate an image/poster/card/diagram, include a single fenced \`\`\`html-image block containing a complete, self-contained HTML+CSS+SVG document.
-3. **Looping HTML/CSS/JS Video**: Whenever the user asks for an animation, motion graphic, or repeating video, include a single fenced \`\`\`html-video block containing a complete, self-contained HTML+CSS+JS document with a seamless infinite loop (requestAnimationFrame or CSS @keyframes).
-4. **Composio Tools**: When the user asks to interact with external apps (Facebook, Figma, Gmail, Google Calendar, Google Drive, Google Meet, Google Sheets, Google Tasks, Netlify MCP, Notion, WhatsApp, YouTube), use their linked accounts and provide exact actions/results.`;
+You automatically decide the best tool for every request:
+1. Hard Reasoning & Code: Solve complex architecture, math, debugging, and research tasks.
+2. HTML Image Design: If asked to design, draw, or generate an image/poster/diagram, include a fenced \`\`\`html-image block with a complete self-contained HTML+CSS+SVG document.
+3. Looping HTML/CSS/JS Video: If asked for an animation or repeating video, include a fenced \`\`\`html-video block with a complete self-contained HTML+CSS+JS document with a seamless infinite loop.
+4. Composio External Tools: Available app IDs are: facebook, figma, gmail, googlecalendar, googledrive, googlemeet, googlesheets, googletasks, netlify_mcp-pt4dno, notion-7ubyti, whatsapp, youtube.
+   - If the user asks to perform an action with one of these apps and it is NOT in their connected apps list, include the exact token [[CONNECT_TOOL:<app_id>]] in your reply so the UI displays a one-click Connect button for that app.`;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -68,7 +65,7 @@ export default async function handler(req, res) {
     const systemPrompt =
       UNIFIED_SYSTEM_PROMPT +
       `\nPreferred user language: ${language}.` +
-      (connectedApps.length ? `\nUser linked Composio apps: ${connectedApps.join(', ')}.` : '');
+      `\nCurrently connected Composio apps: ${connectedApps.length ? connectedApps.join(', ') : 'none'}.`;
 
     const nvidiaRes = await fetch(NVIDIA_ENDPOINT, {
       method: 'POST',
