@@ -3,138 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Para AI — Hard-Task Agent</title>
+  <title>Para AI</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://js.puter.com/v2/"></script>
   <script src="/shared/supabase-client.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background: #07090f; color: #f1f5f9; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 9999px; }
   </style>
 </head>
-<body class="h-screen overflow-hidden flex bg-[#07090f] text-slate-100">
-  <!-- Sidebar -->
-  <aside id="sidebar" class="w-72 shrink-0 border-r border-slate-800/80 bg-slate-950/80 flex flex-col justify-between hidden md:flex">
-    <div class="p-4 space-y-4 overflow-y-auto">
+<body class="h-screen overflow-hidden flex bg-slate-50 text-slate-900 dark:bg-[#090b10] dark:text-slate-100 transition-colors">
+  <!-- Clean Sidebar: New Chat + Old Conversations + Theme/Language/Apps -->
+  <aside id="sidebar" class="w-72 shrink-0 border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0d1017] flex flex-col justify-between hidden md:flex">
+    <div class="p-4 space-y-4 overflow-y-auto flex-1">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <img src="/logo.png" alt="Para Logo" class="w-8 h-8 rounded-lg object-cover border border-slate-700/70" />
-          <div>
-            <div class="font-bold text-sm text-white">Para AI</div>
-            <div class="text-[11px] text-slate-400">Nemotron Ultra 3 + Puter</div>
-          </div>
+          <img src="/logo.png" alt="Para" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />
+          <span class="font-bold text-base tracking-tight">Para</span>
         </div>
-        <button id="new-chat-btn" class="p-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 transition" title="New Hard Task">
-          <i data-lucide="plus" class="w-4 h-4"></i>
+        <button id="new-chat-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span data-i18n="new_chat">New Chat</span>
         </button>
       </div>
 
-      <!-- Navigation -->
-      <nav class="space-y-1 text-xs">
-        <a href="/index.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-indigo-600/20 text-indigo-200 font-medium">
-          <i data-lucide="message-square" class="w-4 h-4"></i> Chat Workspace
-        </a>
-        <a href="/studio.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/60 transition">
-          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> HTML Image & Video Studio
-        </a>
-        <a href="/connections.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/60 transition">
-          <i data-lucide="plug" class="w-4 h-4 text-violet-400"></i> Composio Accounts
-        </a>
-      </nav>
-
-      <!-- Recent Conversations -->
       <div>
-        <div class="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Recent Tasks</div>
+        <div data-i18n="conversations" class="px-2 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Conversations</div>
         <div id="conv-list" class="space-y-1 text-xs"></div>
       </div>
     </div>
 
-    <!-- Quota + User Footer -->
-    <div class="p-4 border-t border-slate-800/80 space-y-3 bg-slate-950/90">
-      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-1.5">
+    <!-- Bottom Controls: Quota, Theme, Language, Composio Apps, Sign Out -->
+    <div class="p-3.5 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/60 p-3 space-y-1.5">
         <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-300 font-medium">Daily Limit</span>
-          <span id="quota-text" class="font-semibold text-indigo-300">0 / 40</span>
+          <span data-i18n="daily_limit" class="text-slate-500 dark:text-slate-400 font-medium">Daily Limit</span>
+          <span id="quota-text" class="font-semibold text-indigo-600 dark:text-indigo-300">0 / 40</span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
           <div id="quota-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all" style="width: 0%"></div>
         </div>
-        <div id="reset-text" class="text-[10px] text-slate-400">Resets 00:00 Greenwich (UTC)</div>
+        <div id="reset-text" class="text-[10px] text-slate-500 dark:text-slate-400">Resets 00:00 Greenwich (UTC)</div>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-medium transition">
+          <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
+          <span id="theme-label">Dark</span>
+        </button>
+        <select id="lang-select" class="flex-1 py-2 px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium focus:outline-none">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+
+      <button id="open-apps-btn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-medium transition">
+        <span class="flex items-center gap-2"><i data-lucide="plug" class="w-3.5 h-3.5 text-indigo-500"></i> <span data-i18n="linked_apps">Linked Apps</span></span>
+        <span class="text-[10px] text-slate-400">Composio</span>
+      </button>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
         <div class="min-w-0">
-          <div id="user-name" class="text-xs font-medium text-white truncate">Loading...</div>
-          <div id="user-email" class="text-[10px] text-slate-400 truncate"></div>
+          <div id="user-name" class="text-xs font-semibold truncate">Member</div>
+          <div id="user-email" class="text-[10px] text-slate-500 truncate"></div>
         </div>
-        <button id="signout-btn" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/70 transition" title="Sign Out">
+        <button id="signout-btn" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition" title="Sign Out">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- Main Workspace -->
+  <!-- Main Chat Area -->
   <main class="flex-1 flex flex-col min-w-0">
-    <!-- Top Header -->
-    <header class="h-14 border-b border-slate-800/80 px-4 flex items-center justify-between bg-slate-950/60 backdrop-blur">
-      <div class="flex items-center gap-2 overflow-x-auto">
-        <button data-mode="hard_task" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white whitespace-nowrap">Hard Task</button>
-        <button data-mode="html_image" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">HTML Image Design</button>
-        <button data-mode="loop_video" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">Looping Video (HTML/CSS/JS)</button>
-        <button data-mode="composio_agent" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap">Composio Agent</button>
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden h-13 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex items-center justify-between bg-white dark:bg-[#0d1017]">
+      <div class="flex items-center gap-2">
+        <img src="/logo.png" alt="Para" class="w-7 h-7 rounded-lg object-cover" />
+        <span class="font-bold text-sm">Para</span>
       </div>
-      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>nvidia/nemotron-3-ultra-550b-a55b · Puter.js</span>
+      <div class="flex items-center gap-2">
+        <button id="mobile-theme-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-xs"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
+        <button id="mobile-apps-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-xs"><i data-lucide="plug" class="w-4 h-4"></i></button>
+        <button id="mobile-new-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium">+</button>
       </div>
     </header>
 
-    <!-- Messages Feed -->
-    <div id="chat-feed" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
-      <div id="empty-state" class="max-w-2xl mx-auto mt-10 text-center space-y-5">
-        <img src="/logo.png" alt="Para Logo" class="w-14 h-14 mx-auto rounded-2xl object-cover shadow-xl border border-slate-700/70" />
-        <h2 class="text-2xl font-bold text-white">Para — Built for Hard Tasks</h2>
-        <p class="text-sm text-slate-400">Powered by NVIDIA Nemotron Ultra 3 (with Puter.js fallback), HTML/CSS/SVG Image Design, Looping HTML/CSS/JS Video synthesis, and Composio account automation.</p>
-        <div class="grid sm:grid-cols-3 gap-3 text-left">
-          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-indigo-500/60 transition" data-mode="hard_task" data-prompt="Design a fault-tolerant distributed rate limiter using Redis Lua scripts and token buckets, with edge-case analysis.">
-            <div class="text-xs font-semibold text-indigo-300 mb-1">Hard Architecture</div>
-            <div class="text-xs text-slate-400">Distributed rate limiter with Lua scripts & failure modes</div>
-          </button>
-          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 transition" data-mode="html_image" data-prompt="Design a futuristic cyberpunk neural-core poster in HTML/CSS/SVG with glowing telemetry rings.">
-            <div class="text-xs font-semibold text-emerald-300 mb-1">HTML Image Design</div>
-            <div class="text-xs text-slate-400">Render a live cyberpunk neural-core SVG/CSS poster</div>
-          </button>
-          <button class="preset-btn p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-violet-500/60 transition" data-mode="loop_video" data-prompt="Create a seamless 4-second looping HTML/CSS/JS canvas video of orbital neon particles forming a torus.">
-            <div class="text-xs font-semibold text-violet-300 mb-1">Looping HTML Video</div>
-            <div class="text-xs text-slate-400">Seamless repeating Canvas/JS orbital particle loop</div>
-          </button>
-        </div>
+    <!-- Chat Feed -->
+    <div id="chat-feed" class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+      <div id="empty-state" class="max-w-xl mx-auto mt-16 text-center space-y-4">
+        <img src="/logo.png" alt="Para" class="w-14 h-14 mx-auto rounded-2xl object-cover shadow-lg border border-slate-200 dark:border-slate-800" />
+        <h1 data-i18n="hero_title" class="text-2xl font-bold tracking-tight">What hard task can Para solve?</h1>
+        <p data-i18n="hero_sub" class="text-sm text-slate-500 dark:text-slate-400">Para automatically picks the right tool — deep reasoning, HTML image design, looping HTML/CSS/JS videos, or your linked Composio apps.</p>
       </div>
     </div>
 
-    <!-- Input Composer -->
-    <div class="border-t border-slate-800/80 p-4 bg-slate-950/80">
-      <form id="chat-form" class="max-w-4xl mx-auto flex gap-3 items-end">
-        <textarea id="prompt-input" rows="2" placeholder="Give Para a hard task, HTML image design, or looping video prompt... (Enter to send, Shift+Enter for new line)" class="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
-        <button id="send-btn" type="submit" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition flex items-center gap-2">
-          <span>Send</span>
-          <i data-lucide="send" class="w-4 h-4"></i>
+    <!-- Clean Composer -->
+    <div class="p-4 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent dark:from-[#090b10] dark:via-[#090b10]">
+      <form id="chat-form" class="max-w-3xl mx-auto flex items-end gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111520] p-2.5 shadow-sm focus-within:border-indigo-500 transition">
+        <textarea id="prompt-input" rows="1" placeholder="Message Para..." class="flex-1 resize-none bg-transparent px-2.5 py-2 text-sm focus:outline-none max-h-40"></textarea>
+        <button id="send-btn" type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white transition shrink-0">
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
         </button>
       </form>
     </div>
   </main>
 
+  <!-- Composio Linked Apps Modal -->
+  <div id="apps-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1017] p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h2 data-i18n="linked_apps" class="text-lg font-bold">Linked Apps (Composio)</h2>
+        <button id="close-apps-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="apps-status" class="hidden rounded-xl p-2.5 text-xs"></div>
+      <div id="apps-grid" class="grid sm:grid-cols-2 gap-3 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <script>
+    const I18N = {
+      en: { new_chat: 'New Chat', conversations: 'Conversations', daily_limit: 'Daily Limit', linked_apps: 'Linked Apps', hero_title: 'What hard task can Para solve?', hero_sub: 'Para automatically picks the right tool — deep reasoning, HTML image design, looping HTML/CSS/JS videos, or your linked Composio apps.', placeholder: 'Message Para...' },
+      ar: { new_chat: 'محادثة جديدة', conversations: 'المحادثات السابقة', daily_limit: 'الحد اليومي', linked_apps: 'التطبيقات المرتبطة', hero_title: 'ما المهمة الصعبة التي يمكن لـ Para حلها؟', hero_sub: 'يختار Para الأداة المناسبة تلقائياً — التفكير العميق، تصميم الصور بـ HTML، الفيديوهات المتكررة، أو تطبيقات Composio.', placeholder: 'اكتب رسالتك لـ Para...' },
+      fr: { new_chat: 'Nouveau chat', conversations: 'Conversations', daily_limit: 'Limite quotidienne', linked_apps: 'Apps liées', hero_title: 'Quelle tâche complexe Para peut-il résoudre ?', hero_sub: 'Para choisit automatiquement le bon outil — raisonnement avancé, design HTML, vidéos en boucle ou vos apps Composio.', placeholder: 'Écrire à Para...' },
+      es: { new_chat: 'Nuevo chat', conversations: 'Conversaciones', daily_limit: 'Límite diario', linked_apps: 'Apps vinculadas', hero_title: '¿Qué tarea difícil puede resolver Para?', hero_sub: 'Para elige automáticamente la herramienta adecuada: razonamiento profundo, diseño HTML, videos en bucle o tus apps de Composio.', placeholder: 'Escribe a Para...' }
+    };
+
+    const COMPOSIO_APPS = [
+      { id: 'facebook', authConfigId: 'ac_05KCx_qSX2kb', name: 'Facebook' },
+      { id: 'figma', authConfigId: 'ac_qIaPwqWysglT', name: 'Figma' },
+      { id: 'gmail', authConfigId: 'ac_EroIQKf0e24Q', name: 'Gmail' },
+      { id: 'googlecalendar', authConfigId: 'ac_zVqpwdZyttu8', name: 'Google Calendar' },
+      { id: 'googledrive', authConfigId: 'ac_YVEaEfv0HS7R', name: 'Google Drive' },
+      { id: 'googlemeet', authConfigId: 'ac_9AA2Ie1YHuYY', name: 'Google Meet' },
+      { id: 'googlesheets', authConfigId: 'ac_IK9H4aeqIHXA', name: 'Google Sheets' },
+      { id: 'googletasks', authConfigId: 'ac_aXs-vvLC5i9d', name: 'Google Tasks' },
+      { id: 'netlify_mcp-pt4dno', authConfigId: 'ac_s-t1e1tg0iM8', name: 'Netlify MCP' },
+      { id: 'notion-7ubyti', authConfigId: 'ac_Q7b27vVrzby7', name: 'Notion' },
+      { id: 'whatsapp', authConfigId: 'ac_A7nIKoVCkey8', name: 'WhatsApp' },
+      { id: 'youtube', authConfigId: 'ac_df1qzOUnk8H3', name: 'YouTube' }
+    ];
+
     let session = null;
-    let activeMode = 'hard_task';
     let currentConvId = null;
     let messageHistory = [];
     let localUsedCount = 0;
+    let currentLang = 'en';
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'light') {
+        html.classList.remove('dark');
+        document.getElementById('theme-label').textContent = 'Light';
+      } else {
+        html.classList.add('dark');
+        document.getElementById('theme-label').textContent = 'Dark';
+      }
+      try { localStorage.setItem('para_theme', theme); } catch (_) {}
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'en';
+      const dict = I18N[currentLang];
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('prompt-input').placeholder = dict.placeholder;
+      document.getElementById('lang-select').value = currentLang;
+      try { localStorage.setItem('para_lang', currentLang); } catch (_) {}
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -154,49 +200,39 @@
       document.getElementById('quota-text').textContent = `${used} / ${q.limit}`;
       document.getElementById('quota-bar').style.width = `${Math.min(100, (used / q.limit) * 100)}%`;
       document.getElementById('reset-text').textContent = `Resets 00:00 Greenwich (${q.resetCountdown})`;
-      return q;
     }
 
-    function setMode(mode) {
-      activeMode = mode;
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
-        const isSel = btn.dataset.mode === mode;
-        btn.className = isSel
-          ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white whitespace-nowrap'
-          : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:text-white whitespace-nowrap';
-      });
-    }
-
-    function appendMessage(role, content, artifact) {
-      const empty = document.getElementById('chat-empty');
+    function appendMessage(role, content, artifact, reasoning) {
+      const empty = document.getElementById('empty-state');
       if (empty) empty.remove();
 
       const feed = document.getElementById('chat-feed');
       const wrap = document.createElement('div');
-      wrap.className = `max-w-4xl mx-auto flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+      wrap.className = `max-w-3xl mx-auto flex ${role === 'user' ? 'justify-end' : 'justify-start'}`;
 
       const bubble = document.createElement('div');
       bubble.className = role === 'user'
-        ? 'max-w-[80%] rounded-2xl bg-indigo-600/25 border border-indigo-500/40 px-4 py-3 text-sm text-slate-100 whitespace-pre-wrap'
-        : 'w-full rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4 text-sm text-slate-200 space-y-3';
+        ? 'max-w-[80%] rounded-2xl bg-indigo-600 text-white px-4 py-2.5 text-sm whitespace-pre-wrap shadow-sm'
+        : 'w-full rounded-2xl bg-white dark:bg-[#111520] border border-slate-200 dark:border-slate-800 px-5 py-4 text-sm space-y-3 shadow-sm';
 
-      bubble.innerHTML = `<div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(content)}</div>`;
+      if (reasoning) {
+        const det = document.createElement('details');
+        det.className = 'text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2';
+        det.innerHTML = `<summary class="cursor-pointer font-medium">Thinking Process</summary><div class="mt-2 whitespace-pre-wrap">${escapeHtml(reasoning)}</div>`;
+        bubble.appendChild(det);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'whitespace-pre-wrap leading-relaxed';
+      body.textContent = content;
+      bubble.appendChild(body);
 
       if (artifact && artifact.code) {
-        const frameWrap = document.createElement('div');
-        frameWrap.className = 'rounded-xl overflow-hidden border border-slate-700 bg-black mt-3';
-        const bar = document.createElement('div');
-        bar.className = 'flex items-center justify-between px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs';
-        bar.innerHTML = `<span class="font-medium text-emerald-300">${artifact.type === 'loop_video' ? 'Looping HTML/CSS/JS Video' : 'HTML Image Design'}</span>`;
-
         const iframe = document.createElement('iframe');
-        iframe.className = 'w-full h-80 bg-white';
+        iframe.className = 'w-full h-80 rounded-xl border border-slate-200 dark:border-slate-700 bg-white mt-2';
         iframe.sandbox = 'allow-scripts';
         iframe.srcdoc = artifact.code;
-
-        frameWrap.appendChild(bar);
-        frameWrap.appendChild(iframe);
-        bubble.appendChild(frameWrap);
+        bubble.appendChild(iframe);
       }
 
       wrap.appendChild(bubble);
@@ -210,13 +246,13 @@
           .from('para_conversations')
           .select('*')
           .order('updated_at', { ascending: false })
-          .limit(15);
+          .limit(20);
         if (error) return;
         const list = document.getElementById('conv-list');
         list.innerHTML = '';
         (data || []).forEach((c) => {
           const btn = document.createElement('button');
-          btn.className = `w-full text-left px-2.5 py-1.5 rounded-lg truncate transition ${c.id === currentConvId ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`;
+          btn.className = `w-full text-left px-2.5 py-2 rounded-lg truncate transition ${c.id === currentConvId ? 'bg-slate-200 dark:bg-slate-800 font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'}`;
           btn.textContent = c.title;
           btn.onclick = () => selectConversation(c.id);
           list.appendChild(btn);
@@ -232,7 +268,6 @@
           .select('*')
           .eq('conversation_id', convId)
           .order('created_at', { ascending: true });
-
         const feed = document.getElementById('chat-feed');
         feed.innerHTML = '';
         messageHistory = [];
@@ -248,20 +283,16 @@
       if (!window.puter || !window.puter.ai || !window.puter.ai.chat) {
         throw new Error('Puter.js AI SDK unavailable.');
       }
-      const modeHint = activeMode === 'html_image'
-        ? 'Return a complete self-contained HTML+CSS+SVG document inside a ```html-image fenced block.'
-        : activeMode === 'loop_video'
-        ? 'Return a seamless endlessly looping HTML+CSS+JS canvas animation inside a ```html-video fenced block.'
-        : 'Solve this hard task with deep technical rigor.';
-      const resp = await window.puter.ai.chat(`${modeHint}\n\nUser request: ${promptText}`);
+      const sys = 'You are Para, an autonomous AI agent. Automatically use ```html-image for image design requests and ```html-video for looping animation requests.';
+      const resp = await window.puter.ai.chat(`${sys}\n\n${promptText}`);
       if (typeof resp === 'string') return resp;
-      return resp?.message?.content || resp?.toString() || 'No response from Puter.js fallback.';
+      return resp?.message?.content || String(resp);
     }
 
     async function sendPrompt(text) {
       if (!text.trim()) return;
       if (localUsedCount >= 40) {
-        appendMessage('assistant', 'Daily limit of 40 messages reached. Resets at 00:00 Greenwich (UTC).', null);
+        appendMessage('assistant', 'Daily limit of 40 messages reached. Resets at 00:00 Greenwich (UTC).');
         return;
       }
       const sendBtn = document.getElementById('send-btn');
@@ -272,53 +303,41 @@
           if (!currentConvId) {
             const { data: conv } = await window.paraSupabase
               .from('para_conversations')
-              .insert({ user_id: session.user.id, title: text.slice(0, 48), mode: activeMode })
+              .insert({ user_id: session.user.id, title: text.slice(0, 48), mode: 'hard_task' })
               .select()
               .single();
             if (conv) currentConvId = conv.id;
           }
           if (currentConvId) {
             await window.paraSupabase.from('para_messages').insert({
-              conversation_id: currentConvId,
-              user_id: session.user.id,
-              role: 'user',
-              content: text,
-              artifact_type: 'none'
+              conversation_id: currentConvId, user_id: session.user.id, role: 'user', content: text, artifact_type: 'none'
             });
           }
         } catch (_) {}
 
-        appendMessage('user', text, null);
+        appendMessage('user', text);
         messageHistory.push({ role: 'user', content: text });
 
         let connectedApps = [];
         try {
-          const { data: conns } = await window.paraSupabase
-            .from('para_connections')
-            .select('app_name')
-            .eq('status', 'ACTIVE');
+          const { data: conns } = await window.paraSupabase.from('para_connections').select('app_name').eq('status', 'ACTIVE');
           connectedApps = (conns || []).map((c) => c.app_name);
         } catch (_) {}
 
         let replyText = '';
+        let reasoningText = '';
         let quotaPayload = null;
 
         try {
           const res = await fetch('/api/chat', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${session.access_token}`
-            },
-            body: JSON.stringify({
-              messages: messageHistory,
-              mode: activeMode,
-              connectedApps
-            })
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ messages: messageHistory, connectedApps, language: currentLang })
           });
           if (res.ok) {
             const data = await res.json();
             replyText = data.reply;
+            reasoningText = data.reasoning || '';
             quotaPayload = data.quota;
           } else {
             replyText = await callPuterFallback(text);
@@ -329,53 +348,72 @@
 
         localUsedCount += 1;
         const artifact = extractArtifact(replyText);
-        appendMessage('assistant', replyText, artifact);
+        appendMessage('assistant', replyText, artifact, reasoningText);
         messageHistory.push({ role: 'assistant', content: replyText });
 
         try {
           if (currentConvId) {
             await window.paraSupabase.from('para_messages').insert({
-              conversation_id: currentConvId,
-              user_id: session.user.id,
-              role: 'assistant',
-              content: replyText,
-              artifact_type: artifact ? artifact.type : 'none',
-              artifact_code: artifact ? artifact.code : null
+              conversation_id: currentConvId, user_id: session.user.id, role: 'assistant', content: replyText,
+              artifact_type: artifact ? artifact.type : 'none', artifact_code: artifact ? artifact.code : null
             });
           }
         } catch (_) {}
 
-        if (quotaPayload) {
-          updateQuotaUI({
-            daily_message_count: quotaPayload.used,
-            last_reset_utc_date: quotaPayload.utc_date
-          });
-        } else {
-          updateQuotaUI(null);
-        }
+        updateQuotaUI(quotaPayload ? { daily_message_count: quotaPayload.used, last_reset_utc_date: quotaPayload.utc_date } : null);
         loadConversations();
       } catch (err) {
-        appendMessage('assistant', `Error: ${err.message || 'Request failed'}`, null);
+        appendMessage('assistant', `Error: ${err.message || 'Request failed'}`);
       } finally {
         sendBtn.disabled = false;
       }
     }
 
-    document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-    document.querySelectorAll('.preset-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        setMode(b.dataset.mode);
-        document.getElementById('prompt-input').value = b.dataset.prompt;
+    async function renderAppsModal() {
+      const grid = document.getElementById('apps-grid');
+      const statusEl = document.getElementById('apps-status');
+      grid.innerHTML = '';
+      COMPOSIO_APPS.forEach((app) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-2';
+        card.innerHTML = `<div><div class="text-xs font-semibold">${app.name}</div><div class="text-[10px] font-mono text-slate-400">${app.authConfigId}</div></div><button class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Link</button>`;
+        card.querySelector('button').onclick = async () => {
+          try {
+            const res = await fetch('/api/composio', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+              body: JSON.stringify({ action: 'connect', appName: app.id, authConfigId: app.authConfigId, redirectUrl: window.location.href })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              statusEl.textContent = data.error || 'Composio connection error.';
+              statusEl.className = 'rounded-xl p-2.5 text-xs bg-rose-500/15 text-rose-400';
+              return;
+            }
+            const redirect = data.redirect_url || data.redirectUrl;
+            if (redirect) window.location.href = redirect;
+            else {
+              statusEl.textContent = `${app.name} connected!`;
+              statusEl.className = 'rounded-xl p-2.5 text-xs bg-emerald-500/15 text-emerald-400';
+            }
+          } catch (err) {
+            statusEl.textContent = err.message;
+            statusEl.className = 'rounded-xl p-2.5 text-xs bg-rose-500/15 text-rose-400';
+          }
+        };
+        grid.appendChild(card);
       });
-    });
+    }
 
-    document.getElementById('new-chat-btn').addEventListener('click', () => {
-      currentConvId = null;
-      messageHistory = [];
-      window.location.reload();
-    });
-
-    document.getElementById('signout-btn').addEventListener('click', window.paraSignOut);
+    document.getElementById('theme-toggle').onclick = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    document.getElementById('mobile-theme-btn').onclick = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    document.getElementById('lang-select').onchange = (e) => applyLanguage(e.target.value);
+    document.getElementById('open-apps-btn').onclick = () => { renderAppsModal(); document.getElementById('apps-modal').classList.remove('hidden'); };
+    document.getElementById('mobile-apps-btn').onclick = () => { renderAppsModal(); document.getElementById('apps-modal').classList.remove('hidden'); };
+    document.getElementById('close-apps-btn').onclick = () => document.getElementById('apps-modal').classList.add('hidden');
+    document.getElementById('new-chat-btn').onclick = () => window.location.reload();
+    document.getElementById('mobile-new-btn').onclick = () => window.location.reload();
+    document.getElementById('signout-btn').onclick = window.paraSignOut;
 
     const promptInput = document.getElementById('prompt-input');
     promptInput.addEventListener('keydown', (e) => {
@@ -384,22 +422,21 @@
         document.getElementById('chat-form').requestSubmit();
       }
     });
-
-    document.getElementById('chat-form').addEventListener('submit', (e) => {
+    document.getElementById('chat-form').onsubmit = (e) => {
       e.preventDefault();
-      const val = promptInput.value;
+      const v = promptInput.value;
       promptInput.value = '';
-      sendPrompt(val);
-    });
+      sendPrompt(v);
+    };
 
     (async () => {
+      try { applyTheme(localStorage.getItem('para_theme') || 'dark'); } catch (_) { applyTheme('dark'); }
+      try { applyLanguage(localStorage.getItem('para_lang') || 'en'); } catch (_) { applyLanguage('en'); }
       session = await window.requireParaAuth();
       if (!session) return;
       document.getElementById('user-email').textContent = session.user.email || '';
       let profile = null;
-      try {
-        profile = await window.fetchParaProfile(session.user.id);
-      } catch (_) {}
+      try { profile = await window.fetchParaProfile(session.user.id); } catch (_) {}
       document.getElementById('user-name').textContent = profile?.display_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Member';
       updateQuotaUI(profile);
       loadConversations();

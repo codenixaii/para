@@ -1,25 +1,21 @@
 // Vercel Serverless Function: /api/chat
-// Uses NVIDIA_API (nvidia/nemotron-3-ultra-550b-a55b with enable_thinking), Supabase Auth & 40/day UTC 00:00 limit
+// Para automatically decides which capability/tool to use:
+// - Hard-task reasoning (nvidia/nemotron-3-ultra-550b-a55b + enable_thinking)
+// - HTML/CSS/SVG Image Design (```html-image)
+// - Looping HTML/CSS/JS Video (```html-video)
+// - Composio connected app actions
 
 const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
 const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const NEMOTRON_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 
-const SYSTEM_PROMPTS = {
-  hard_task: `You are Para, an elite AI agent engineered for hard, multi-step, high-precision tasks (systems architecture, mathematics, debugging, research synthesis, and automation).
-Think deeply, verify edge cases, and deliver complete, production-grade answers.
-If the user asks for an HTML image design, output a fenced \`\`\`html-image block containing a complete, self-contained HTML+CSS+SVG document.
-If the user asks for a looping video animation, output a fenced \`\`\`html-video block containing a complete, self-contained HTML+CSS+JS document with a seamless infinite loop.`,
-
-  html_image: `You are Para's HTML Image Designer. Create stunning visual graphics, posters, UI cards, or diagrams using pure HTML, CSS, and inline SVG.
-Always return a brief 1-2 sentence design note followed by a single fenced \`\`\`html-image code block containing a complete, self-contained HTML document.`,
-
-  loop_video: `You are Para's Looping Video Animator. Create seamless, endlessly repeating motion-graphics videos using HTML, CSS, and JavaScript (<canvas> or SVG + requestAnimationFrame / CSS @keyframes).
-Always return a brief 1-2 sentence motion breakdown followed by a single fenced \`\`\`html-video code block containing a complete, self-contained HTML+CSS+JS document.`,
-
-  composio_agent: `You are Para's Composio Action Agent. Help the user orchestrate workflows across their linked Composio accounts (Facebook, Figma, Gmail, Google Calendar, Google Drive, Google Meet, Google Sheets, Google Tasks, Netlify MCP, Notion, WhatsApp, YouTube).`
-};
+const UNIFIED_SYSTEM_PROMPT = `You are Para, an autonomous AI agent built for hard tasks.
+You automatically decide the best approach for every user request without asking the user to pick a mode:
+1. **Hard Reasoning & Code**: Solve complex architecture, math, debugging, and research tasks with precision.
+2. **HTML Image Design**: Whenever the user asks to design, draw, illustrate, or generate an image/poster/card/diagram, include a single fenced \`\`\`html-image block containing a complete, self-contained HTML+CSS+SVG document.
+3. **Looping HTML/CSS/JS Video**: Whenever the user asks for an animation, motion graphic, or repeating video, include a single fenced \`\`\`html-video block containing a complete, self-contained HTML+CSS+JS document with a seamless infinite loop (requestAnimationFrame or CSS @keyframes).
+4. **Composio Tools**: When the user asks to interact with external apps (Facebook, Figma, Gmail, Google Calendar, Google Drive, Google Meet, Google Sheets, Google Tasks, Netlify MCP, Notion, WhatsApp, YouTube), use their linked accounts and provide exact actions/results.`;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -33,7 +29,6 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Authentication required. Guests are not allowed to use Para.' });
     }
 
-    // 1. Verify Supabase user JWT
     const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }
     });
@@ -42,7 +37,6 @@ export default async function handler(req, res) {
     }
     const user = await userRes.json();
 
-    // 2. Enforce 40 messages/day limit resetting at 00:00 Greenwich (UTC) if RPC exists
     let quota = null;
     try {
       const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_and_increment_para_limit`, {
@@ -65,20 +59,17 @@ export default async function handler(req, res) {
       }
     } catch (_) {}
 
-    const { messages = [], mode = 'hard_task', connectedApps = [] } = req.body || {};
+    const { messages = [], connectedApps = [], language = 'en' } = req.body || {};
     const nvidiaKey = process.env.NVIDIA_API;
     if (!nvidiaKey) {
-      return res.status(500).json({
-        error: 'Missing NVIDIA_API environment variable in Vercel.',
-        quota
-      });
+      return res.status(500).json({ error: 'Missing NVIDIA_API environment variable in Vercel.', quota });
     }
 
     const systemPrompt =
-      (SYSTEM_PROMPTS[mode] || SYSTEM_PROMPTS.hard_task) +
-      (connectedApps.length ? `\nUser connected Composio apps: ${connectedApps.join(', ')}.` : '');
+      UNIFIED_SYSTEM_PROMPT +
+      `\nPreferred user language: ${language}.` +
+      (connectedApps.length ? `\nUser linked Composio apps: ${connectedApps.join(', ')}.` : '');
 
-    // 3. Call NVIDIA Nemotron Ultra 3 (nvidia/nemotron-3-ultra-550b-a55b)
     const nvidiaRes = await fetch(NVIDIA_ENDPOINT, {
       method: 'POST',
       headers: {
@@ -110,12 +101,9 @@ export default async function handler(req, res) {
 
     const data = await nvidiaRes.json();
     const msg = data?.choices?.[0]?.message || {};
-    const reply = msg.content || '';
-    const reasoning = msg.reasoning_content || '';
-
     return res.status(200).json({
-      reply,
-      reasoning,
+      reply: msg.content || '',
+      reasoning: msg.reasoning_content || '',
       model: NEMOTRON_MODEL,
       quota
     });
