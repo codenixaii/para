@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generated Content — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="chat-workspace">
+      <div class="page-scroll" style="flex:1;">
+        <div class="container-max">
+          <div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:1.15rem;">Generated Content &amp; Motion Library</h2>
+              <p style="margin:0;color:var(--text-secondary);font-size:0.86rem;">
+                Preview, edit, copy, and export HTML designs, posters, landing pages, and animations created with PARA.
+              </p>
+            </div>
+            <a href="/chat.html" class="btn btn-primary btn-sm">＋ New Creation in Studio</a>
+          </div>
+          <div class="grid-cards" id="library-grid"></div>
+        </div>
+      </div>
+
+      <aside class="studio-drawer hidden" id="lib-preview-drawer">
+        <div class="studio-toolbar">
+          <strong id="lib-preview-title" style="font-size:0.88rem;">Preview</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="lib-copy-btn">Copy</button>
+            <button type="button" class="btn btn-sm" id="lib-export-btn">Export HTML</button>
+            <button type="button" class="btn btn-sm" id="lib-fullscreen-btn">⛶</button>
+            <button type="button" class="btn btn-sm" id="lib-close-btn">✕</button>
+          </div>
+        </div>
+        <iframe id="lib-iframe" class="studio-preview-frame" sandbox="allow-scripts allow-same-origin" title="Library Preview"></iframe>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/library.js"></script>
+</body>
+</html>

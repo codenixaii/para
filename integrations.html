@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connected Apps — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-scroll">
+      <div class="container-max">
+        <div class="card" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:1.15rem;">Composio Connected Apps</h2>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.88rem;">
+              Connect your personal accounts securely via OAuth. Each user has an isolated Composio identity—connections are never shared.
+            </p>
+          </div>
+          <button type="button" class="btn" id="refresh-integrations-btn">↻ Refresh Status</button>
+        </div>
+
+        <div id="composio-banner" class="card" style="display:none;margin-bottom:16px;border-color:rgba(245,158,11,0.4);"></div>
+        <div class="grid-cards" id="integrations-grid">
+          <div class="card">Loading integrations...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/integrations.js"></script>
+</body>
+</html>

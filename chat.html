@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Chat — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="chat-workspace">
+      <div class="chat-column">
+        <div class="chat-messages" id="chat-messages">
+          <div class="welcome-screen" id="welcome-screen">
+            <para-orb id="welcome-orb" size="xl" state="idle"></para-orb>
+            <h2 class="welcome-title">Hello, I'm PARA.</h2>
+            <p style="color:var(--text-secondary);max-width:520px;margin:0;">
+              Your Intelligence. Your World. Ask me to plan multi-step workflows, operate your connected apps, or design interactive HTML &amp; motion experiences.
+            </p>
+            <div class="prompt-chips">
+              <button type="button" class="prompt-chip" data-mode="agent" data-prompt="Break down a 2-week product launch plan and create 3 prioritized tasks in my PARA Tasks.">
+                <div style="font-weight:600;margin-bottom:4px;">⚡ Plan &amp; Create Tasks</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">Decompose a goal into actionable tasks</div>
+              </button>
+              <button type="button" class="prompt-chip" data-mode="agent" data-prompt="Check my connected apps and summarize what external actions you can perform for me right now.">
+                <div style="font-weight:600;margin-bottom:4px;">🔌 Inspect Connected Tools</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">Verify active Composio integrations</div>
+              </button>
+              <button type="button" class="prompt-chip" data-mode="creative" data-prompt="Design a futuristic dark-mode product launch poster for CODENIX PARA using Cyber Teal and Purple gradients.">
+                <div style="font-weight:600;margin-bottom:4px;">✦ Creative HTML Poster</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">Live preview, edit &amp; export HTML/CSS</div>
+              </button>
+              <button type="button" class="prompt-chip" data-mode="animation" data-prompt="Create a looping 60fps HTML5 Canvas animation of glowing cyber-teal and purple orbital particles reacting in 3D space.">
+                <div style="font-weight:600;margin-bottom:4px;">◈ Motion &amp; Video Studio</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">Loop, speed controls &amp; WebM export</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="agent-trace-container" style="padding:0 20px 8px;display:none;">
+          <div class="agent-trace">
+            <para-orb id="trace-orb" size="xs" state="thinking"></para-orb>
+            <div>
+              <strong id="trace-stage-label">Understanding Request</strong>
+              <span id="trace-stage-detail" style="color:var(--text-secondary);margin-left:8px;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer-box">
+            <div class="composer-modes">
+              <div class="mode-pills" role="tablist" aria-label="PARA Mode">
+                <button type="button" class="mode-pill active" data-mode="agent">⚡ Agent</button>
+                <button type="button" class="mode-pill" data-mode="creative">✦ Creative Studio</button>
+                <button type="button" class="mode-pill" data-mode="animation">◈ Animation Studio</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select id="project-context-select" class="select" style="padding:4px 10px;font-size:0.78rem;width:auto;" aria-label="Link project">
+                  <option value="">No Project</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="toggle-studio-btn" style="display:none;">Studio Preview</button>
+              </div>
+            </div>
+
+            <div class="attachments-bar" id="attachments-bar" style="display:none;"></div>
+
+            <div class="composer-input-row">
+              <input type="file" id="file-attach-input" multiple accept=".txt,.md,.json,.csv,.html,.css,.js,.ts,.py,.svg" style="display:none;" />
+              <button type="button" class="icon-btn" id="attach-btn" title="Attach text/code file" aria-label="Attach file">📎</button>
+              <textarea
+                id="chat-input"
+                class="composer-textarea"
+                rows="1"
+                placeholder="Ask PARA anything, or switch to Creative / Animation Studio..."
+                aria-label="Message PARA"
+              ></textarea>
+              <button type="button" class="btn btn-danger btn-sm" id="stop-btn" style="display:none;">Stop</button>
+              <button type="button" class="btn btn-primary btn-sm" id="send-btn">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Creative & Animation Studio Drawer -->
+      <aside class="studio-drawer hidden" id="studio-drawer" aria-label="Creative and Animation Studio">
+        <div class="studio-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:0.88rem;">Studio Preview</strong>
+            <select id="studio-size-select" class="select" style="padding:4px 8px;font-size:0.75rem;width:auto;">
+              <option value="100%">Responsive</option>
+              <option value="16:9">16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="1:1">1:1</option>
+            </select>
+            <select id="studio-speed-select" class="select" style="padding:4px 8px;font-size:0.75rem;width:auto;" title="Animation Speed">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="studio-play-btn">Pause</button>
+            <button type="button" class="btn btn-sm" id="studio-code-btn">Edit Code</button>
+            <button type="button" class="btn btn-sm" id="studio-copy-btn">Copy</button>
+            <button type="button" class="btn btn-sm" id="studio-export-btn">Export HTML</button>
+            <button type="button" class="btn btn-sm" id="studio-record-btn" title="Record Canvas animation as WebM video">Export WebM</button>
+            <button type="button" class="btn btn-sm" id="studio-fullscreen-btn">⛶</button>
+            <button type="button" class="btn btn-sm" id="studio-close-btn">✕</button>
+          </div>
+        </div>
+        <div id="studio-stage" style="flex:1;display:flex;align-items:center;justify-content:center;background:#090B14;overflow:auto;padding:12px;">
+          <iframe id="studio-iframe" class="studio-preview-frame" sandbox="allow-scripts allow-same-origin" title="Creative Live Preview"></iframe>
+        </div>
+        <div id="studio-editor-wrap" style="display:none;flex:1;flex-direction:column;padding:12px;gap:8px;">
+          <textarea id="studio-code-editor" class="textarea" style="flex:1;font-family:var(--font-mono);font-size:0.8rem;"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="studio-apply-code-btn">Apply Changes</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Sensitive Action Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <para-orb size="sm" state="listening"></para-orb>
+        <div>
+          <h3 id="confirm-title" style="margin:0;font-size:1.05rem;">Action Confirmation Required</h3>
+          <div style="font-size:0.78rem;color:var(--text-muted);">PARA requests your approval before executing this external action</div>
+        </div>
+      </div>
+      <p id="confirm-summary" style="font-size:0.9rem;color:var(--text-secondary);"></p>
+      <pre id="confirm-args" style="background:var(--bg-elevated);padding:10px;border-radius:8px;font-family:var(--font-mono);font-size:0.78rem;max-height:180px;overflow:auto;"></pre>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button type="button" class="btn" id="confirm-deny-btn">Cancel Action</button>
+        <button type="button" class="btn btn-primary" id="confirm-approve-btn">Approve &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/chat.js"></script>
+</body>
+</html>

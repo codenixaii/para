@@ -1,0 +1,67 @@
+/* ==========================================================================
+   PARA by CODENIX — Design Tokens
+   Brand Palette: Codenix Purple (#6D28D9), Cyber Teal (#14B8A6), Aqua (#2DD4BF)
+   ========================================================================== */
+
+:root {
+  --brand-purple: #6D28D9;
+  --brand-purple-bright: #8B5CF6;
+  --brand-teal: #14B8A6;
+  --brand-aqua: #2DD4BF;
+
+  /* Midnight Dark Theme (Default) */
+  --bg-canvas: #07080F;
+  --bg-surface: #0D101B;
+  --bg-elevated: #141829;
+  --bg-glass: rgba(16, 20, 36, 0.72);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(109, 40, 217, 0.18);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(45, 212, 191, 0.3);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 28px rgba(20, 184, 166, 0.18), 0 0 42px rgba(109, 40, 217, 0.18);
+
+  --danger: #F43F5E;
+  --warning: #F59E0B;
+  --success: #10B981;
+
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  --sidebar-width: 276px;
+  --sidebar-collapsed: 72px;
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-smooth: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F5F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EEF2F8;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-hover: rgba(15, 23, 42, 0.04);
+  --bg-active: rgba(109, 40, 217, 0.1);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(109, 40, 217, 0.28);
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.09);
+  --shadow-glow: 0 8px 24px rgba(109, 40, 217, 0.14);
+}

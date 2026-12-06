@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-scroll">
+      <div class="container-max">
+        <div class="card" style="margin-bottom:20px;">
+          <h2 style="margin:0 0 12px;font-size:1.1rem;">Create Private Project</h2>
+          <form id="create-project-form" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label class="field-label" for="proj-name">Project Name</label>
+              <input class="input" id="proj-name" required placeholder="Q1 Product Launch" />
+            </div>
+            <div>
+              <label class="field-label" for="proj-desc">Short Description</label>
+              <input class="input" id="proj-desc" placeholder="Core goals and scope" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label class="field-label" for="proj-context">Project-Specific Agent Context</label>
+              <textarea class="textarea" id="proj-context" rows="2" placeholder="Instructions, architecture notes, or constraints PARA should know when working inside this project..."></textarea>
+            </div>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Create Project</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid-cards" id="projects-grid"></div>
+        <div id="project-detail-panel" class="card" style="display:none;margin-top:20px;"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/projects.js"></script>
+</body>
+</html>

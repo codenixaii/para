@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(109, 40, 217, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(20, 184, 166, 0.18), transparent 42%),
+        var(--bg-canvas);
+    }
+    .auth-brand-pane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      text-align: center;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .auth-form-pane {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--brand-purple), var(--brand-teal));
+      color: #FFFFFF;
+    }
+    .auth-alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .auth-alert.error {
+      display: block;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #FDA4AF;
+    }
+    .auth-alert.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin: 16px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+    @media (max-width: 860px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-brand-pane { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-brand-pane">
+      <para-orb id="auth-orb" size="xl" state="idle"></para-orb>
+      <h1 style="font-size:2.1rem;margin:24px 0 8px;letter-spacing:0.03em;">PARA <span style="color:var(--brand-aqua);">by CODENIX</span></h1>
+      <p style="color:var(--text-secondary);max-width:380px;margin:0 0 24px;">
+        Your Intelligence. Your World. An autonomous personal AI agent engineered for complex workflows, creative production, and connected apps.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <span class="badge">NVIDIA Nemotron 3 Ultra</span>
+        <span class="badge">Composio Connected Apps</span>
+        <span class="badge">Persistent Memory</span>
+      </div>
+    </section>
+
+    <section class="auth-form-pane">
+      <div class="auth-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <div style="font-weight:700;font-size:1.2rem;" id="auth-heading">Welcome back</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);" id="auth-subheading">Sign in to access your PARA workspace</div>
+          </div>
+          <para-orb size="sm" state="listening"></para-orb>
+        </div>
+
+        <div class="auth-tabs" id="auth-tabs">
+          <button type="button" class="auth-tab active" data-view="login">Sign In</button>
+          <button type="button" class="auth-tab" data-view="register">Create Account</button>
+        </div>
+
+        <div id="auth-alert" class="auth-alert" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-stack">
+          <div>
+            <label class="field-label" for="login-email">Email</label>
+            <input class="input" id="login-email" type="email" autocomplete="email" required placeholder="you@codenix.ai" />
+          </div>
+          <div>
+            <label class="field-label" for="login-password">Password</label>
+            <input class="input" id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="msg-action-btn" id="goto-forgot">Forgot password?</button>
+          </div>
+          <button type="submit" class="btn btn-primary" id="login-submit">Sign In to PARA</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="form-stack" style="display:none;">
+          <div>
+            <label class="field-label" for="reg-name">Full Name</label>
+            <input class="input" id="reg-name" type="text" autocomplete="name" required placeholder="Alex Mercer" />
+          </div>
+          <div>
+            <label class="field-label" for="reg-email">Email</label>
+            <input class="input" id="reg-email" type="email" autocomplete="email" required placeholder="you@codenix.ai" />
+          </div>
+          <div>
+            <label class="field-label" for="reg-password">Password (min 8 chars, upper, lower, number)</label>
+            <input class="input" id="reg-password" type="password" autocomplete="new-password" required minlength="8" placeholder="Create a strong password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="reg-submit">Create PARA Account</button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgot-form" class="form-stack" style="display:none;">
+          <div>
+            <label class="field-label" for="forgot-email">Account Email</label>
+            <input class="input" id="forgot-email" type="email" required placeholder="you@codenix.ai" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="forgot-submit">Send Reset Link</button>
+          <button type="button" class="btn" id="back-to-login-1">Back to Sign In</button>
+        </form>
+
+        <!-- Reset Password Form -->
+        <form id="reset-form" class="form-stack" style="display:none;">
+          <div>
+            <label class="field-label" for="reset-password">New Password</label>
+            <input class="input" id="reset-password" type="password" required minlength="8" placeholder="Enter new password" />
+          </div>
+          <div>
+            <label class="field-label" for="reset-password-confirm">Confirm New Password</label>
+            <input class="input" id="reset-password-confirm" type="password" required minlength="8" placeholder="Confirm new password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="reset-submit">Update Password</button>
+        </form>
+
+        <div id="oauth-section">
+          <div class="divider">or continue with</div>
+          <button type="button" class="btn" id="google-oauth-btn" style="width:100%;">
+            Continue with Google
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/js/pages/auth.js"></script>
+</body>
+</html>

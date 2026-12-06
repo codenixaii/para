@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-scroll">
+      <div class="container-max" style="max-width:680px;display:flex;flex-direction:column;gap:20px;">
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <para-orb size="md" state="idle"></para-orb>
+            <div>
+              <h2 id="profile-name-display" style="margin:0;font-size:1.2rem;">User</h2>
+              <div id="profile-email-display" style="font-size:0.86rem;color:var(--text-secondary);"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger" id="logout-btn">Sign Out</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 14px;font-size:1.05rem;">Account Details</h3>
+          <form id="profile-form" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="prof-name">Full Name</label>
+              <input class="input" id="prof-name" required />
+            </div>
+            <div>
+              <label class="field-label" for="prof-tz">Timezone</label>
+              <input class="input" id="prof-tz" placeholder="UTC" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 14px;font-size:1.05rem;">Security</h3>
+          <form id="password-form" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="new-pw">New Password</label>
+              <input class="input" id="new-pw" type="password" minlength="8" required placeholder="Min 8 characters" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-sm">Change Password</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/profile.js"></script>
+</body>
+</html>

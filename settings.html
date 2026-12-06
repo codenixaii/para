@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory &amp; Settings — PARA by CODENIX</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/para-icon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/orb.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-scroll">
+      <div class="container-max" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:1.1rem;">Workspace Preferences</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+            <div>
+              <label class="field-label" for="pref-theme">Appearance Theme</label>
+              <select class="select" id="pref-theme">
+                <option value="dark">Midnight Dark</option>
+                <option value="light">Crisp Light</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="pref-persona">PARA Agent Style</label>
+              <select class="select" id="pref-persona">
+                <option value="balanced">Balanced</option>
+                <option value="concise">Concise</option>
+                <option value="technical">Technical</option>
+                <option value="creative">Creative</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="save-prefs-btn">Save Preferences</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:1.1rem;">Persistent Long-Term Memory</h2>
+          <p style="margin:0 0 14px;color:var(--text-secondary);font-size:0.86rem;">
+            Memories belong strictly to your account and guide PARA across conversations. Short-term chat history remains separate.
+          </p>
+          <form id="add-memory-form" style="display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end;margin-bottom:16px;">
+            <div>
+              <label class="field-label" for="mem-category">Category</label>
+              <select class="select" id="mem-category">
+                <option value="preference">Preference</option>
+                <option value="context">Personal Context</option>
+                <option value="instruction">Instruction</option>
+                <option value="project">Active Project</option>
+                <option value="decision">Decision</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mem-title">Title</label>
+              <input class="input" id="mem-title" required placeholder="e.g. Preferred code style" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Memory</button>
+            <div style="grid-column:1 / -1;">
+              <label class="field-label" for="mem-content">Memory Detail</label>
+              <textarea class="textarea" id="mem-content" rows="2" required placeholder="e.g. Always write TypeScript with strict types and concise comments."></textarea>
+            </div>
+          </form>
+
+          <div id="memory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/js/pages/settings.js"></script>
+</body>
+</html>

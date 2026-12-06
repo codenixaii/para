@@ -1,0 +1,18 @@
+{
+  "name": "para-ai-agent",
+  "version": "1.0.0",
+  "description": "PARA — Advanced Personal AI Agent by CODENIX",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node scripts/local-server.js",
+    "test": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "@composio/core": "^0.31.0",
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
