@@ -1,9 +1,0 @@
-{
-  "name": "para-ai-agent",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "Para AI Agent — Hard-task reasoning with NVIDIA Nemotron Ultra 3, Puter.js fallback, HTML Image Design, Looping HTML/CSS/JS Video, Composio account linking, and Supabase auth + 40/day UTC limit.",
-  "engines": {
-    "node": ">=18.0.0"
-  }
-}
